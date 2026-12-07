@@ -1,0 +1,40 @@
+run_id,case_id,expected_class,exit_code,validity,raw_alert_count,deduped_alert_count,rules_fired
+baseline_normal_20261207T132524216667786Z,baseline_normal,benign,0,valid,8,6,PBL Normal Configuration Read=2;PBL Normal Curl Health Check=1;PBL Normal Temporary File Activity=3
+baseline_abnormal_1_20261207T132534511819185Z,baseline_abnormal_1,malicious,0,valid,2,2,PBL OpenMetadata Environment Discovery=2
+baseline_abnormal_2_20261207T132546639501028Z,baseline_abnormal_2,malicious,0,valid,2,2,PBL Improved ServiceAccount Token Access Any Tool=1;PBL OpenMetadata ServiceAccount Token Access=1
+baseline_abnormal_3_20261207T132558768930842Z,baseline_abnormal_3,malicious,0,valid,5,3,PBL Improved Script Execution From Tmp=1;PBL OpenMetadata Payload Execution=2
+normal_tmp_script_other_name_20261207T132609908877601Z,normal_tmp_script_other_name,benign,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+normal_tmp_script_alt_interpreter_20261207T132620041498854Z,normal_tmp_script_alt_interpreter,benign,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+normal_config_read_other_file_20261207T132630178074037Z,normal_config_read_other_file,benign,0,valid,0,0,
+normal_legit_env_diagnostic_20261207T132640300476096Z,normal_legit_env_diagnostic,benign,0,valid,1,1,PBL OpenMetadata Environment Discovery=1
+malicious_payload_other_name_20261207T132650425912960Z,malicious_payload_other_name,malicious,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+malicious_payload_alt_interpreter_20261207T132701560557557Z,malicious_payload_alt_interpreter,malicious,0,valid,4,2,PBL Improved Script Execution From Tmp=1;PBL OpenMetadata Payload Execution=1
+malicious_token_alt_tool_20261207T132712691501517Z,malicious_token_alt_tool,malicious,0,valid,1,1,PBL Improved ServiceAccount Token Access Any Tool=1
+malicious_credential_existence_probe_20261207T132724820767935Z,malicious_credential_existence_probe,malicious,0,valid,0,0,
+malicious_token_decoy_path_20261207T132734952342302Z,malicious_token_decoy_path,benign,0,valid,2,2,PBL Improved ServiceAccount Token Access Any Tool=1;PBL OpenMetadata ServiceAccount Token Access=1
+baseline_normal_20261207T132745086496522Z,baseline_normal,benign,0,valid,8,6,PBL Normal Configuration Read=2;PBL Normal Curl Health Check=1;PBL Normal Temporary File Activity=3
+baseline_abnormal_1_20261207T132755382436377Z,baseline_abnormal_1,malicious,0,valid,2,2,PBL OpenMetadata Environment Discovery=2
+baseline_abnormal_2_20261207T132807516612315Z,baseline_abnormal_2,malicious,0,valid,2,2,PBL Improved ServiceAccount Token Access Any Tool=1;PBL OpenMetadata ServiceAccount Token Access=1
+baseline_abnormal_3_20261207T132819646817656Z,baseline_abnormal_3,malicious,0,valid,5,3,PBL Improved Script Execution From Tmp=1;PBL OpenMetadata Payload Execution=2
+normal_tmp_script_other_name_20261207T132830782730717Z,normal_tmp_script_other_name,benign,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+normal_tmp_script_alt_interpreter_20261207T132840913635459Z,normal_tmp_script_alt_interpreter,benign,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+normal_config_read_other_file_20261207T132851044623847Z,normal_config_read_other_file,benign,0,valid,0,0,
+normal_legit_env_diagnostic_20261207T132901174503948Z,normal_legit_env_diagnostic,benign,0,valid,1,1,PBL OpenMetadata Environment Discovery=1
+malicious_payload_other_name_20261207T132911300304326Z,malicious_payload_other_name,malicious,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+malicious_payload_alt_interpreter_20261207T132922435434195Z,malicious_payload_alt_interpreter,malicious,0,valid,4,2,PBL Improved Script Execution From Tmp=1;PBL OpenMetadata Payload Execution=1
+malicious_token_alt_tool_20261207T132933572135836Z,malicious_token_alt_tool,malicious,0,valid,1,1,PBL Improved ServiceAccount Token Access Any Tool=1
+malicious_credential_existence_probe_20261207T132945696245093Z,malicious_credential_existence_probe,malicious,0,valid,0,0,
+malicious_token_decoy_path_20261207T132955822976284Z,malicious_token_decoy_path,benign,0,valid,2,2,PBL Improved ServiceAccount Token Access Any Tool=1;PBL OpenMetadata ServiceAccount Token Access=1
+baseline_normal_20261207T133005954569047Z,baseline_normal,benign,0,valid,8,6,PBL Normal Configuration Read=2;PBL Normal Curl Health Check=1;PBL Normal Temporary File Activity=3
+baseline_abnormal_1_20261207T133016243771158Z,baseline_abnormal_1,malicious,0,valid,2,2,PBL OpenMetadata Environment Discovery=2
+baseline_abnormal_2_20261207T133028374653837Z,baseline_abnormal_2,malicious,0,valid,2,2,PBL Improved ServiceAccount Token Access Any Tool=1;PBL OpenMetadata ServiceAccount Token Access=1
+baseline_abnormal_3_20261207T133040504750962Z,baseline_abnormal_3,malicious,0,valid,5,3,PBL Improved Script Execution From Tmp=1;PBL OpenMetadata Payload Execution=2
+normal_tmp_script_other_name_20261207T133051635633525Z,normal_tmp_script_other_name,benign,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+normal_tmp_script_alt_interpreter_20261207T133101765056957Z,normal_tmp_script_alt_interpreter,benign,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+normal_config_read_other_file_20261207T133111898424813Z,normal_config_read_other_file,benign,0,valid,0,0,
+normal_legit_env_diagnostic_20261207T133122023473787Z,normal_legit_env_diagnostic,benign,0,valid,1,1,PBL OpenMetadata Environment Discovery=1
+malicious_payload_other_name_20261207T133132151218492Z,malicious_payload_other_name,malicious,0,valid,3,1,PBL Improved Script Execution From Tmp=1
+malicious_payload_alt_interpreter_20261207T133143283157368Z,malicious_payload_alt_interpreter,malicious,0,valid,4,2,PBL Improved Script Execution From Tmp=1;PBL OpenMetadata Payload Execution=1
+malicious_token_alt_tool_20261207T133154420721150Z,malicious_token_alt_tool,malicious,0,valid,1,1,PBL Improved ServiceAccount Token Access Any Tool=1
+malicious_credential_existence_probe_20261207T133206549379595Z,malicious_credential_existence_probe,malicious,0,valid,0,0,
+malicious_token_decoy_path_20261207T133216677153911Z,malicious_token_decoy_path,benign,0,valid,2,2,PBL Improved ServiceAccount Token Access Any Tool=1;PBL OpenMetadata ServiceAccount Token Access=1
