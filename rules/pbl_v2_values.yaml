@@ -41,3 +41,57 @@ customRules:
         container=%container.name pod=%k8s.pod.name namespace=%k8s.ns.name
       priority: WARNING
       tags: [pbl, pbl-v2, openmetadata, credential_access]
+
+    # ---------------------------------------------------------------------
+    # Path 2: workload-profiled /tmp script execution.
+    # Workload identity = k8s.pod.label[app] (Phase 6 probe: filled on the node
+    # that runs the pod, <NA> on the other two nodes).
+    # The three profile lists below are GENERATED from the raw learning-run output
+    # in results/phase7_learning_raw/ by scripts/build_profile.py. Do not hand-edit.
+    # ---------------------------------------------------------------------
+    # BEGIN GENERATED PROFILE (scripts/build_profile.py; do not hand-edit)
+    - list: pbl_profile_frontend_tmp_scripts
+      items: ["/tmp/rotate-www-logs.sh", "/tmp/www-cache-warm.sh"]
+
+    - list: pbl_profile_backend_tmp_scripts
+      items: ["/tmp/api-selfcheck.sh"]
+
+    - list: pbl_profile_db_tmp_scripts
+      items: ["/tmp/db-disk-usage.sh"]
+
+    # END GENERATED PROFILE
+
+    - list: pbl_v2_workloads
+      items: [frontend, backend, db]
+
+    - macro: pbl_tmp_script_in_profile
+      condition: >
+        (k8s.pod.label[app] = frontend and proc.args in (pbl_profile_frontend_tmp_scripts)) or
+        (k8s.pod.label[app] = backend and proc.args in (pbl_profile_backend_tmp_scripts)) or
+        (k8s.pod.label[app] = db and proc.args in (pbl_profile_db_tmp_scripts))
+
+    - rule: PBL v2 Unprofiled Script Execution From Tmp
+      desc: >
+        A shell interpreting a script under /tmp (the exact v1 "Script Execution
+        From Tmp" condition) whose script path is NOT in the learned profile of the
+        workload it runs in. proc.args is compared as a whole string, so it equals
+        the script path only when the script is run with no extra arguments (as in
+        every learning run); a profiled script run WITH arguments does not match the
+        profile and still alerts. The workload-identity guard
+        (k8s.pod.label[app] in pbl_v2_workloads) means only the Falco pod on the
+        node that owns the container evaluates this rule to true; on the other
+        nodes the label is <NA>, so a profiled script does not fire there either.
+        Trade-off: a pod without one of these app labels is not covered.
+      condition: >
+        container and spawned_process and
+        proc.name in (shell_binaries) and
+        (proc.args startswith /tmp/ or proc.args startswith "/tmp ") and
+        k8s.pod.label[app] in (pbl_v2_workloads) and
+        not pbl_tmp_script_in_profile
+      output: >
+        PBL_EVENT scenario=v2 case=unprofiled_tmp_script action=script_exec_from_tmp
+        file=%proc.args workload=%k8s.pod.label[app] process=%proc.name
+        command=%proc.cmdline container=%container.name pod=%k8s.pod.name
+        namespace=%k8s.ns.name
+      priority: WARNING
+      tags: [pbl, pbl-v2, openmetadata, execution]

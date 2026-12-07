@@ -1,0 +1,10 @@
+run_id,case_id,expected_class,script,start_utc,end_utc,exit_code,validity
+learn_frontend_routine_rep1_20261207T130924881245867Z,learn_frontend_routine_rep1,learning,tests/learning/learn_frontend_routine.sh,2026-12-07T13:09:24.882091612Z,2026-12-07T13:09:25.023339905Z,0,valid
+learn_backend_routine_rep1_20261207T130930027903986Z,learn_backend_routine_rep1,learning,tests/learning/learn_backend_routine.sh,2026-12-07T13:09:30.028679710Z,2026-12-07T13:09:30.157295049Z,0,valid
+learn_db_routine_rep1_20261207T130935161407859Z,learn_db_routine_rep1,learning,tests/learning/learn_db_routine.sh,2026-12-07T13:09:35.162159103Z,2026-12-07T13:09:35.297111897Z,0,valid
+learn_frontend_routine_rep2_20261207T130940302115933Z,learn_frontend_routine_rep2,learning,tests/learning/learn_frontend_routine.sh,2026-12-07T13:09:40.303136871Z,2026-12-07T13:09:40.438170890Z,0,valid
+learn_backend_routine_rep2_20261207T130945442578117Z,learn_backend_routine_rep2,learning,tests/learning/learn_backend_routine.sh,2026-12-07T13:09:45.443455162Z,2026-12-07T13:09:45.570681707Z,0,valid
+learn_db_routine_rep2_20261207T130950575154910Z,learn_db_routine_rep2,learning,tests/learning/learn_db_routine.sh,2026-12-07T13:09:50.576781149Z,2026-12-07T13:09:50.710154095Z,0,valid
+learn_frontend_routine_rep3_20261207T130955714702587Z,learn_frontend_routine_rep3,learning,tests/learning/learn_frontend_routine.sh,2026-12-07T13:09:55.715790526Z,2026-12-07T13:09:55.850183424Z,0,valid
+learn_backend_routine_rep3_20261207T131000854642045Z,learn_backend_routine_rep3,learning,tests/learning/learn_backend_routine.sh,2026-12-07T13:10:00.855466789Z,2026-12-07T13:10:00.981631125Z,0,valid
+learn_db_routine_rep3_20261207T131005986100140Z,learn_db_routine_rep3,learning,tests/learning/learn_db_routine.sh,2026-12-07T13:10:05.986881313Z,2026-12-07T13:10:06.110555539Z,0,valid
