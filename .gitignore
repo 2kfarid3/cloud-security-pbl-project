@@ -21,3 +21,6 @@ presentation/speaker_notes.md
 presentation/video_script.md
 CLAUDE_PBL_CATEGORY1_AZ.md
 
+# Full Falco output of Phase 7 evaluation runs (large, mostly stock-rule noise).
+# The pbl-tagged events the evaluator reads are committed under pbl_events/.
+results/phase7_*/*/raw_full/
