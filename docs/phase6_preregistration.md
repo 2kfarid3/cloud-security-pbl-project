@@ -78,4 +78,4 @@ The hash of the commit that adds this file is recorded in section 7 below, in th
 
 ## 7. Pre-registration commit hash
 
-(filled in by the next commit)
+`9caac3285d164ceec92baac18e34d94d1b7fe4fc` ("Pre-register v2 holdout cases and learning set"). The first v2 rule is added in the commit after it ("Add anchored SA token path rule").
