@@ -4,7 +4,7 @@
 **Testbed:** https://github.com/cclab-inu/Practical-Cloud-Security-PBL (upstream, read-only reference — never pushed to).
 **Scenario basis:** all attack scenarios simulate post-compromise behavior from the 2024 OpenMetadata RCE campaign on Kubernetes (per Microsoft Threat Intelligence's public analysis), reproduced as lab-local file/process side effects only — no real exploit, malware, network reverse shell, or credential exfiltration is used anywhere in this project.
 
-This report consolidates material developed and measured across Phases 0-5 (full detail in the individual `docs/` and `results/` files it cites) into a single problem → method → implementation → results → errors → limitations narrative.
+This report consolidates material developed and measured across Phases 0-7 (Phases 6-7, the v2 extension, are in §7) (full detail in the individual `docs/` and `results/` files it cites) into a single problem → method → implementation → results → errors → limitations narrative.
 
 ---
 
@@ -105,7 +105,37 @@ Stated here plainly, as required — this project does not claim either rule set
 - **Small, fixed testbed.** All scenarios simulate already-landed post-compromise behavior from one campaign; this is not a general-purpose detection evaluation across attack families.
 - **Shared host kernel.** kind's 3 "nodes" are containers on one kernel; every Falco pod's eBPF probe sees every container's syscalls host-wide, requiring explicit deduplication logic in the evaluator rather than trusting raw alert counts.
 - **Intent is not observable from syscalls alone.** `normal_legit_env_diagnostic` is an irreducible false positive in both rule sets — `env` run for legitimate troubleshooting is syscall-identical to the same command run for reconnaissance.
-- **Path-substring matching is a known, confirmed blind spot**, surfaced by the `malicious_token_decoy_path` holdout case, present in both rule sets, and not fixed in this phase (fixing it was deliberately out of scope so the holdout case stayed meaningful).
+- **Path-substring matching is a known, confirmed blind spot**, surfaced by the `malicious_token_decoy_path` holdout case and present in both the baseline and v1. v2 (§7) adds an anchored-path token rule that ignores the decoys, but the frozen baseline rule still fires on them, so the false positive remains in every configuration.
 - **A confirmed false negative remains by design**: the credential-existence-check reconnaissance step (`[ -e ]` + `ls -l`, no content read) has no rule in either set. This is a named, accepted gap, not an oversight.
 - **The runtime inotify fix is not persisted** — a host reboot without re-applying `sysctl -w fs.inotify.max_user_instances=1024` (or installing a persistent `/etc/sysctl.d` entry) will reproduce the original Falco CrashLoopBackOff.
 - **Sample size is small by construction.** n=39 is 13 distinct case designs measured 3 times each for a determinism check, not 39 independent real-world attack instances; the metrics above describe these 13 designed scenarios, not a general real-world detection rate.
+- **v2-specific limitations (Phase 7, measured):**
+  - A workload profile can't allow legitimate behavior it has never seen. All `/tmp` false positives stayed false positives under v2.
+  - A path allowlist can be reused: a payload written to a profiled path and run was missed by v2 (`holdout2_profiled_path_reuse`), although v1 caught it.
+  - The anchored token match misses a token mounted at a custom `mountPath` that keeps the usual sub-path under another root (v1's substring match caught that).
+  - The v2 `/tmp` rule only covers pods labeled `app=frontend|backend|db`.
+  - The credential existence-probe gap is still open on purpose. The `env` admin diagnostic still can't be told apart from recon using syscalls alone.
+  - No pre-registered case measured the benefit side of Path 2 (a profiled, legitimate script staying quiet).
+  - n is still a determinism check (13 dev + 5 holdout designs x 3 reps), not a real-world sample.
+
+## 7. v2 extension (Phases 6-7)
+
+Full detail: `docs/phase6_preregistration.md`, `docs/rule_rationale.md` ("v2 rules"), `docs/methodology.md` ("Phase 6/7 update"), `results/phase7_evaluation.md`, `docs/phase7_summary.md`.
+
+**Question:** can a per-workload behavior profile win back the false-positive cost of v1's wider `/tmp` rule without losing the recall gain, and what new blind spots does it add?
+
+**What v2 adds** (`rules/pbl_v2_values.yaml`, deployed as baseline + v2, replacing v1):
+- *Path 1, exact token path:* the token path must start with the real mount folder instead of only containing `kubernetes.io/serviceaccount`. A live probe showed that Falco reports the real read as `fd.name=/var/run/secrets/kubernetes.io/serviceaccount/token`.
+- *Path 2, workload profile:* v1's `/tmp` script rule, quiet when the script path is in the learned profile of the pod's `app` label. The profile is generated from dedicated learning runs and checked by a unit test that rebuilds it from the committed raw output. Only the node that runs the pod knows the label, so the rule fires on one node only (confirmed live).
+
+**Method:** the old holdouts moved to the dev set. Five new holdouts were committed before any v2 rule. v2 was frozen with sha256, and the runner refuses to run on a mismatch. Each configuration was deployed on its own. Dev results were committed before the single holdout run. 162/162 runs were valid and deterministic.
+
+| | Precision | Recall | F1 | FPR |
+|---|---|---|---|---|
+| Dev: baseline / +v1 / +v2 (n=39 each) | 0.667 / 0.600 / 0.600 | 0.571 / 0.857 / 0.857 | 0.615 / 0.706 / 0.706 | 0.333 / 0.667 / 0.667 |
+| Holdout2: baseline / +v1 / +v2 (n=15 each) | 0.000 / 0.600 / 0.500 | 0.000 / 1.000 / 0.667 | 0.000 / 0.750 / 0.571 | 0.500 / 1.000 / 1.000 |
+
+![v2 dev metrics](../results/charts/phase7_metrics_dev.png)
+![v2 holdout metrics](../results/charts/phase7_metrics_holdout2.png)
+
+**Answer:** in this testbed, v2 did not help. On the dev set it matched v1 exactly. Every false positive v1 added came from a legitimate script that the learning runs never saw, and a profile can't allow behavior it has not seen. On the new holdouts it was worse than v1 (recall 1.000 → 0.667), because a payload placed at an allowed path is not flagged. Its core promise held: an unknown `/tmp` script in a profiled workload still alerts. Path 1 worked at the rule level (decoys ignored, `dd` read of the real token caught), but the frozen baseline token rule keeps both decoy cases false positives in every configuration. All 15 holdout predictions matched the measured result. Future work, not built: a "profiled-script tamper" rule that alerts when a profiled path is opened for write, and benign test cases that repeat known profiled behavior, so the benefit side of Path 2 can be measured.

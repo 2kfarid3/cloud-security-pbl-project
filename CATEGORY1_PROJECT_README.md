@@ -70,6 +70,25 @@ Regenerate the result charts directly from a scored results CSV (never hand-type
 python3 scripts/make_charts.py results/phase5_full_matrix_results.csv results/charts
 ```
 
+## v2 extension (Phases 6-7): reproduce
+
+```bash
+# Unit tests (evaluator, v2 rule model, profile generator, per-config scorer)
+python3 -I -m unittest discover tests
+
+# Rebuild the v2 profile from the committed raw learning output (or --check it)
+python3 -I scripts/build_profile.py results/phase7_learning_raw --check rules/pbl_v2_values.yaml
+
+# One configuration end to end: deploy, verify frozen hashes, run, re-verify, parse
+scripts/run_config_matrix.sh baseline+v2 development,development_posthoc 3 results/<new_dir>
+
+# Score and chart (dev and holdout2 kept separate)
+python3 -I scripts/evaluate_configs.py results/phase7_scored_runs.csv dev:baseline:... holdout2:baseline+v2:...
+python3 -I scripts/make_charts_v2.py results/phase7_scored_runs.csv results/charts
+```
+
+Result and answer: `docs/phase7_summary.md`. Detail: `results/phase7_evaluation.md`.
+
 ## Key measured result
 
 n = 39 runs (13 pre-registered cases × 3 repetitions, all valid, all deterministic). Full table, per-case breakdown, and caveats: `results/phase5_evaluation.md` / `docs/report.md`.

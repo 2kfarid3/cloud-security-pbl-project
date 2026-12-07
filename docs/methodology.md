@@ -43,4 +43,21 @@ Sample size is reported alongside every metric. Repetitions of the same case, an
 
 ## Status
 
-This file will be extended once Phase 4 (rule implementation) and Phase 5 (scored baseline-vs-improved comparison) produce results to describe. As of this writing, only the baseline-replay measurement (Phase 2) and the test matrix design (Phase 3) exist.
+Phases 0-5 are complete (`results/phase5_evaluation.md`). Phases 6-7 (v2) are described in the section below.
+
+## Phase 6/7 update (v2)
+
+### Re-labeling spent holdouts
+`malicious_token_decoy_path` and `malicious_credential_existence_probe` were the Phase 5 holdouts. Their results are known, and v2 Path 1 was designed after seeing the decoy result. So in Phase 6 they were moved to a new split, `development_posthoc`. They are still run and scored with the dev set, but they are never called holdout results again.
+
+### New pre-registration
+Five new `holdout2` cases (`tests/test_matrix.csv`, `tests/scripts/holdout2_*.sh`) were written and committed **before any v2 rule existed** (commit `9caac32`, recorded in `docs/phase6_preregistration.md`). Ground truth is `expected_class`. Predictions per configuration are written down but are not ground truth. The same file fixes the configurations, the positive-rule set of each configuration, and the run order (dev results committed before holdout2 is run once). Blindness is partial, because the same person wrote the cases and the rules. The mitigation is the commit order, which is visible in `git log`.
+
+### Learning set separation
+The v2 profile is learned only from a dedicated learning set (`tests/learning/`): routine `/tmp` maintenance scripts per workload, run 3 times under a log-only Falco configuration (`rules/learning_falco_values.yaml`, tag `pbl-learning`). No learning script uses a path from any evaluation case, with one intended exception: the holdout `holdout2_profiled_path_reuse` attacks a learned path on purpose. `normal.sh` is not reused, because it is a dev case and it never runs a `/tmp` script (an empty profile would make v2 equal v1). The raw learning output, the generator and the generated lists are committed together, and a unit test checks that the lists can be rebuilt from the raw output. The profile is never hand-edited to make a case pass.
+
+### Configurations and freeze
+Each configuration (`baseline`, `baseline+v1`, `baseline+v2`) is deployed on its own (`scripts/deploy_falco_config.sh`; base Helm flags always passed; no `--reuse-values`), not scored as a rule-subset view of one deployment as in Phase 5. Before and after each configuration's runs, `scripts/verify_rule_freeze.sh` checks the local values files against `rules/frozen_hashes.sha256`, and checks that every Falco pod's `/etc/falco/rules.d/` holds exactly that configuration's files with the frozen content hashes (`rules/frozen_deployed_rules.sha256`). `scripts/run_config_matrix.sh` refuses to run if the check fails. Each run is scored with its own configuration's pre-registered positive-rule set (`scripts/evaluate_configs.py`, reusing `scripts/metrics.py`). If a rule that is not loaded in that configuration ever appears in its output, the scorer stops with an error.
+
+### Reporting
+Dev (13 cases) and holdout2 (5 cases) metrics are reported separately. A combined table, if shown, is labeled "combined". Each run's `rules_fired` is kept, so the results can show which rule produced each positive signal (rule attribution). 3 repetitions are still a determinism check, not statistical power.

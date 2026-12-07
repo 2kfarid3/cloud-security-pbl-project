@@ -71,8 +71,10 @@ class TestAnchoredTokenPath(unittest.TestCase):
         self.assertFalse(m.token_rule_fires(_open(NEW_PREFIX_DECOY), self.items))
 
     def test_custom_mount_path_is_missed_known_tradeoff(self):
-        # Documented new blind spot: a token mounted at a custom mountPath.
-        self.assertFalse(m.token_rule_fires(_open("/etc/sa/token"), self.items))
+        # Documented new blind spot: a token at a custom mountPath that keeps the usual
+        # sub-path under another root (v1's substring match caught this; v2 does not).
+        self.assertFalse(m.token_rule_fires(
+            _open("/app/secrets/kubernetes.io/serviceaccount/token"), self.items))
 
 
 

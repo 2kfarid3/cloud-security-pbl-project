@@ -72,3 +72,7 @@ Active rule-file hashes as mounted inside a Falco pod at revision 3 (`sha256sum`
 - `/etc/falco/rules.d/pbl_rules_improved.yaml` (Phase 4 addition): `5ffdd97c5b523348b5e65d5cd39e49f3ec3cf672dbac6425d948b638032c3360`
 
 Local Helm values file hashes (`rules/baseline_falco_values.yaml` matches `category1/falco-values.yaml` byte-for-byte, confirmed in Phase 4): `60e72ff536f60552d2defb220a99e9ea23da4973bb0e9ff0fc19c48579e65977` (baseline values file) and `e1c584b9a03efe8e7cfe3dda37c1f0c544b054becd34fb5027e282366f618aba` (improved values file).
+
+## Phase 6/7 update: configurations and frozen hashes
+
+Phase 6/7 redeployed the `falco` Helm release many times (revision 12 at the end of Phase 7), always with `scripts/deploy_falco_config.sh`. That script passes `rules/helm_base_values.yaml` (tty, json_output, rule_matching=all) first and never uses `--reuse-values`. Frozen hashes for every configuration are in `rules/frozen_hashes.sha256` (local values files) and `rules/frozen_deployed_rules.sha256` (rule contents in the pods), and `scripts/verify_rule_freeze.sh` checks them. The baseline and v1 hashes are unchanged from the Phase 4 values above. The release was left at `baseline+v2` after the last run.
