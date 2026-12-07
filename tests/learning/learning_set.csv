@@ -1,0 +1,4 @@
+learning_id,workload,script,tmp_scripts_executed,interpreter
+learn_frontend_routine,frontend,tests/learning/learn_frontend_routine.sh,/tmp/www-cache-warm.sh;/tmp/rotate-www-logs.sh,sh
+learn_backend_routine,backend,tests/learning/learn_backend_routine.sh,/tmp/api-selfcheck.sh,sh
+learn_db_routine,db,tests/learning/learn_db_routine.sh,/tmp/db-disk-usage.sh,sh

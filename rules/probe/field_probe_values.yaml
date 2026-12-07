@@ -1,0 +1,32 @@
+# Phase 6 field-evidence probe. NOT an evaluation rule set.
+# Deployed once, temporarily, to record which Falco fields are populated in this
+# kind + modern_ebpf + container-plugin setup (docs/rule_rationale.md, "Observed
+# field evidence"). Tagged pbl-probe (not pbl), so the evaluator never counts it.
+customRules:
+  pbl_rules_probe.yaml: |-
+    - rule: PBL Probe Token Open
+      desc: Records how fd.name looks when the mounted ServiceAccount token is read.
+      condition: >
+        container and evt.type in (open, openat, openat2) and
+        evt.is_open_write=false and proc.name = cat and
+        fd.name contains serviceaccount
+      output: >
+        PBL_PROBE token_open fd.name=%fd.name fd.nameraw=%fd.nameraw
+        fd.directory=%fd.directory fd.filename=%fd.filename
+        container.id=%container.id container.name=%container.name
+        app=%k8s.pod.label[app] pod=%k8s.pod.name ns=%k8s.ns.name
+      priority: NOTICE
+      tags: [pbl-probe]
+
+    - rule: PBL Probe Tmp Shell Exec
+      desc: Records workload-identity fields and proc.args for a shell running a /tmp probe script.
+      condition: >
+        container and spawned_process and proc.name in (shell_binaries) and
+        proc.args startswith /tmp/pbl-field-probe
+      output: >
+        PBL_PROBE tmp_exec proc.name=%proc.name proc.args=%proc.args
+        proc.cmdline=%proc.cmdline container.id=%container.id
+        container.name=%container.name image=%container.image.repository
+        app=%k8s.pod.label[app] pod=%k8s.pod.name ns=%k8s.ns.name
+      priority: NOTICE
+      tags: [pbl-probe]

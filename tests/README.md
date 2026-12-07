@@ -8,7 +8,7 @@
 
 - `expected_class`: `benign` or `malicious` — judged from what the action actually is and its stated intent, never from whether a current rule happens to match it.
 - `expected_signal`: the specific prediction being tested (which rule should/shouldn't fire). This is a hypothesis to be confirmed or refuted by execution, not a guarantee.
-- `split`: `development` or `holdout`.
+- `split`: `development`, `development_posthoc`, or `holdout2` (Phase 6). The original `holdout` split no longer exists: its two cases were re-labeled `development_posthoc` in Phase 6 because their results were already known (see `docs/phase6_preregistration.md`).
 
 ## Families
 
@@ -27,3 +27,9 @@ Holdout-split cases (`malicious_credential_existence_probe`, `malicious_token_de
 
 - Every `command_or_script` resolves the target pod via the same label-selector convention as `category1/*.sh` (`kubectl get pod -l app=... -o jsonpath=...`) rather than a hardcoded pod name, since pod names change across restarts/rollouts.
 - These are not yet wired into an automated harness — that is Phase 4's job (a generalized version of `scripts/run_baseline_case.sh` that takes a `test_matrix.csv` row instead of one hardcoded script). Running them by hand for now is fine for development-split cases.
+
+## Phase 6 update: re-labeled and new holdouts
+
+- `malicious_credential_existence_probe` and `malicious_token_decoy_path` are now `development_posthoc`. Their Phase 5 results are known, so they can't be unbiased tests of v2, which was designed after seeing them.
+- Five new `holdout2` cases (`holdout2_*`, scripts in `tests/scripts/`) were committed before any v2 rule was written, and are not run until the final Phase 7 holdout run. Ground truth is `expected_class`. The `expected_signal` column only holds predictions.
+- The v2 learning set (`tests/learning/`) is **not** part of this matrix and is never scored.

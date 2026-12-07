@@ -1,0 +1,7 @@
+# Non-rule Falco Helm values that install.sh originally passed with --set.
+# Every `helm upgrade` in Phase 6/7 passes this file first, so a redeploy can never
+# silently drop them again (see docs/report.md, section 5, item 5).
+tty: true
+falco:
+  json_output: true
+  rule_matching: all
